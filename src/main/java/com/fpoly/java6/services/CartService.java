@@ -110,6 +110,62 @@ public class CartService {
 		return cartItemResponses;
 	} 
 	
+	public void updateQuantityCartItem(int userId, CartBean bean) {
+		UserEntity userEntity = userJPA.findById(userId).get();
+		
+		CartEntity cartEntity = userEntity.getCartEntity();
+		
+		if(cartEntity == null) {
+			throw new RuntimeException("Không tim thấy giỏ hàng của user");
+		}
+		
+		Optional<CartItemEntity> cartItemOptional = cartItemJPA
+				.getCartItemByCartIdAndProductId(cartEntity.getId(), bean.getProdId());
+		
+		if(!cartItemOptional.isPresent()) {
+			throw new RuntimeException("Sản phẩm không có trong giỏ hàng");
+		}
+		
+		ProductEntity productEntity = productJPA.findById(bean.getProdId()).get();
+		
+		if(!ProductStatus.getProductStatus(productEntity.getStatus())
+				.equals(ProductStatus.INACTIVE)) {
+			throw new RuntimeException("Sản phẩm đã ngừng kinh doanh");
+		}
+		
+		if(bean.getQuantity() > productEntity.getQuantity()) {
+			throw new RuntimeException("Số lượng sản phẩm không khả dụng");
+		}
+		
+		CartItemEntity cartItemEntity = cartItemOptional.get();
+		cartItemEntity.setQuantity(bean.getQuantity());
+		cartItemJPA.save(cartItemEntity);
+	}
+	
+	public void deleteCartItem(int userId, int cartItemId) {
+		UserEntity userEntity = userJPA.findById(userId).get();
+		
+		CartEntity cartEntity = userEntity.getCartEntity();
+		
+		if(cartEntity == null) {
+			throw new RuntimeException("Không tim thấy giỏ hàng của user");
+		}
+		
+		Optional<CartItemEntity> catItemOptional = cartItemJPA.findById(cartItemId);
+		
+		if(!catItemOptional.isPresent()) {
+			throw new RuntimeException("Không tìm thấy sản phẩm trong giỏ hàng của user");
+		}
+		
+		CartItemEntity cartItemEntity = catItemOptional.get();
+		
+		if(cartEntity.getId() != cartItemEntity.getCartEntity().getId()) {
+			throw new RuntimeException("Sản phẩm không tồn tại trong giỏ hàng của user");
+		}
+		
+		cartItemJPA.delete(cartItemEntity);
+	}
+	
 	public static CartItemResponse convertEntityToResponse(CartItemEntity entity) {
 		CartItemResponse response = new CartItemResponse();
 		response.setId(entity.getId());

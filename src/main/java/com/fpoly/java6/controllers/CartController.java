@@ -26,7 +26,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.Errors;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
@@ -118,4 +121,106 @@ public class CartController {
 		return ResponseEntity.status(HttpStatus.OK).body(response);
 	}
 	
+// Cập nhật số lượng sản phẩm của giỏ hàng
+	@PatchMapping
+	public ResponseEntity<DataResponse<String>> updateQuantity(
+			@AuthenticationPrincipal Jwt jwt,
+			@Valid @RequestBody Optional<CartBean> beanOptional,
+			Errors errors){
+		int id = Integer.parseInt(jwt.getSubject());
+		
+		DataResponse<String> response = new DataResponse<String>();
+		
+		if (!beanOptional.isPresent()) {
+	        Map<String, List<String>> errorMap = new HashMap<>();
+	        errorMap.put(
+	            "requestBody",
+	            Collections.singletonList("Request body không được để trống")
+	        );
+
+	        response.setSuccess(false);
+	        response.setData(null);
+	        response.setErrors(errorMap);
+
+	        return ResponseEntity.badRequest().body(response);
+	    }
+		
+		Map<String, List<String>> errorMap = errorServices.getError(errors);
+		
+		if(errorMap != null) {
+	        response.setSuccess(false);
+	        response.setErrors(errorMap);
+	        response.setData(null);
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+		}
+		
+		try {
+//			Viết services cập nhật số lượng
+			cartService.updateQuantityCartItem(id, beanOptional.get());
+		}catch (Exception e) {
+			response.setSuccess(false);
+			response.setData(null);
+			errorMap = new HashMap<String, List<String>>();
+			errorMap.put("error", Collections.singletonList(e.getMessage()));
+			response.setErrors(errorMap);
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+		}
+		
+		response.setSuccess(true);
+		response.setMessage("Cập nhật số lượng sản phẩm trong giỏ hàng thành công");
+		response.setData(null);
+		
+		return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+	}
+	
+//	- Audit log
+//	- Nằm ở trước reques và sau response
+//	- Ghi tất cả thông tin của request và response tại thời điểm lưu lại 
+//	- 12:30:45 27/11/2026 [Request] GET /admin/abc {<Nội dung client gửi lên>}
+//	- 12:30:48 27/11/2026 [Response] GET /admin/abc {<Lỗi hoặc response trả về>}
+	
+//	Chỉ giúp được 1 phần khi có lỗi sync task 
+//  Lỗi tính sai tiền (dò code)
+	
+//	File 1 txt và sẽ được dọn sau 15 đến 30 ngày 
+	
+	@DeleteMapping("/{cartItemId}")
+	public ResponseEntity<DataResponse<String>> deleteCartItem(
+			@AuthenticationPrincipal Jwt jwt,
+			@PathVariable(name = "cartItemId") String cartItemIdString){
+		DataResponse<String> response = new DataResponse<String>();
+		try {
+			int userId = Integer.parseInt(jwt.getSubject());
+			int cartItemId = Integer.parseInt(cartItemIdString);
+			
+//			Gọi services để xoá
+			cartService.deleteCartItem(userId, cartItemId);
+			
+			response.setSuccess(true);
+			response.setMessage("Cập nhật sản phẩm thành công");
+			response.setData(null);
+			
+			return ResponseEntity.status(HttpStatus.ACCEPTED).body(response);
+		}catch (NumberFormatException e) {
+			Map<String, List<String>> errorMap = new HashMap<>();
+			
+			errorMap.put("id",Collections.singletonList("Id sản phẩm trong giỏ hàng không đúng"));
+			
+			response.setSuccess(false);
+	        response.setData(null);
+	        response.setErrors(errorMap);
+
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+		}catch (Exception e) {
+			Map<String, List<String>> errorMap = new HashMap<>();
+			
+			errorMap.put("error",Collections.singletonList("Có lỗi khi sửa sản phẩm"));
+			
+			response.setSuccess(false);
+	        response.setData(null);
+	        response.setErrors(errorMap);
+
+	        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+		}
+	}
 }
