@@ -1,6 +1,7 @@
 package com.fpoly.java6.services;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -26,6 +27,7 @@ import com.fpoly.java6.jpas.OrderItemJPA;
 import com.fpoly.java6.jpas.OrderJPA;
 import com.fpoly.java6.jpas.ProductJPA;
 import com.fpoly.java6.jpas.UserJPA;
+import com.fpoly.java6.response.OrderResponse;
 
 @Service
 public class OrderService {
@@ -118,6 +120,31 @@ public class OrderService {
         	productEntity.setQuantity(productEntity.getQuantity() - cartItemEntity.getQuantity());
         	productJPA.save(productEntity);
         }
-        
+    }
+    
+    public List<OrderResponse> getOrderByUserId(int userId){
+    	UserEntity user = userJPA.findById(userId).get();
+    	
+    	List<OrderResponse> orderResponses = new ArrayList<OrderResponse>();
+    	
+    	for(OrderEntity orderEntity : user.getOrderEntities()) {
+    		orderResponses.add(this.convertEntityToResponse(orderEntity));
+    	}
+    	
+    	return orderResponses;
+    }
+    
+    public OrderResponse convertEntityToResponse(OrderEntity orderEntity) {
+    	OrderResponse response = new OrderResponse();
+    	response.setId(orderEntity.getId());
+    	response.setAddress(orderEntity.getAddress());
+    	response.setStatus(OrderStatus.getOrderStatus(orderEntity.getStatus()));
+    	response.setTotalAmount(String.format("%,d đ", orderEntity.getTotalAmount()));
+    	
+    	DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    	
+    	response.setCreatedAt(formatter.format(orderEntity.getCreatedAt()));
+    	response.setUpdatedAt(formatter.format(orderEntity.getUpdatedAt()));
+    	return response;
     }
 }
