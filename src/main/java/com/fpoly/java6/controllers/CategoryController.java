@@ -11,6 +11,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.Errors;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -83,6 +84,7 @@ public class CategoryController {
 //	API thêm danh mục
 //	POST /category
 	@PostMapping
+	@PreAuthorize("hasAuthority('CATEGORY_CREATE')")
 	public ResponseEntity<DataResponse<String>> adCategory(
 			@Valid @RequestBody Optional<CategoryBean> bean,
 			Errors errors){
@@ -130,6 +132,7 @@ public class CategoryController {
 	}
 	
 	@PutMapping("/{id}")
+	@PreAuthorize("hasAuthority('CATEGORY_UPDATE')")
 	public ResponseEntity<DataResponse<String>> editCategory(
 			@PathVariable(name = "id") String id,
 			@Valid @RequestBody Optional<CategoryBean> beanOptional,
@@ -175,6 +178,7 @@ public class CategoryController {
 	}
 	
 	@DeleteMapping("/{id}")
+	@PreAuthorize("hasAuthority('CATEGORY_DELETE')")
 	public ResponseEntity<DataResponse<String>> deleteCategory(
 			@PathVariable(name = "id") String id){
 		DataResponse<String> response = new DataResponse<String>();

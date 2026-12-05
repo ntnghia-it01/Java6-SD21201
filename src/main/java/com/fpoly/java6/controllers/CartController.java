@@ -21,6 +21,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.Errors;
@@ -49,6 +50,7 @@ public class CartController {
 //	Cần user phải truyền jwt để xác thực tài khoản và lấy user id
 //	Id sản phẩm, số lượng sản phẩm
 	@PostMapping
+	@PreAuthorize("hasAuthority('CART_UPDATE')")
 	public ResponseEntity<DataResponse<String>> addToCart(
 			@AuthenticationPrincipal Jwt jwt,
 			@Valid @RequestBody Optional<CartBean> beanOptional,
@@ -109,6 +111,7 @@ public class CartController {
 	}
 	
 	@GetMapping
+	@PreAuthorize("hasAuthority('CART_READ')")
 	public ResponseEntity<DataResponse<List<CartItemResponse>>> cartItemList(
 			@AuthenticationPrincipal Jwt jwt){
 		int id = Integer.parseInt(jwt.getSubject());
@@ -123,6 +126,7 @@ public class CartController {
 	
 // Cập nhật số lượng sản phẩm của giỏ hàng
 	@PatchMapping
+	@PreAuthorize("hasAuthority('CART_UPDATE')")
 	public ResponseEntity<DataResponse<String>> updateQuantity(
 			@AuthenticationPrincipal Jwt jwt,
 			@Valid @RequestBody Optional<CartBean> beanOptional,
@@ -185,6 +189,7 @@ public class CartController {
 //	File 1 txt và sẽ được dọn sau 15 đến 30 ngày 
 	
 	@DeleteMapping("/{cartItemId}")
+	@PreAuthorize("hasAuthority('CART_UPDATE')")
 	public ResponseEntity<DataResponse<String>> deleteCartItem(
 			@AuthenticationPrincipal Jwt jwt,
 			@PathVariable(name = "cartItemId") String cartItemIdString){

@@ -7,6 +7,7 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.Errors;
@@ -33,6 +34,7 @@ public class OrderController {
     private ErrorServices errorServices;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ORDER_CREATE')")
     public ResponseEntity<DataResponse<String>> createOrder(
     		@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody(required = false) OrderBean bean, 
@@ -60,6 +62,7 @@ public class OrderController {
     }
     
     @GetMapping
+    @PreAuthorize("hasAuthority('ORDER_READ')")
     public ResponseEntity<DataResponse<List<OrderResponse>>> getOrderList(
     		@AuthenticationPrincipal Jwt jwt){
     	DataResponse<List<OrderResponse>> response = new DataResponse<List<OrderResponse>>();

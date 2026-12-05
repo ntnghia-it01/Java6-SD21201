@@ -1,6 +1,7 @@
 package com.fpoly.java6.entities;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,6 +40,9 @@ public class OrderItemEntity {
 	@ManyToOne
 	@JoinColumn(name = "product_id")
 	private ProductEntity productEntity;
+
+	@OneToMany(mappedBy = "orderItemEntity")
+	private List<ReviewEntity> reviewEntities;
 }
 //CREATE TABLE [dbo].[order_items] (
 //	    [id]         INT IDENTITY (1, 1) NOT NULL,

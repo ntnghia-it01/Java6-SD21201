@@ -41,6 +41,7 @@ public class ProductController {
 	private ProductService productService;
 	
 	@GetMapping("/admin/products")
+	@PreAuthorize("hasAuthority('PRODUCT_READ')")
 	public ResponseEntity<DataResponse<List<ProductResponse>>> productList(){
 		DataResponse<List<ProductResponse>> response = new DataResponse<List<ProductResponse>>();
 		
@@ -93,6 +94,7 @@ public class ProductController {
 //	url /products POST
 //	Thêm sản phẩm vào db
 	@PostMapping("/admin/products")
+	@PreAuthorize("hasAuthority('PRODUCT_CREATE')")
 	public ResponseEntity<DataResponse<String>> addProduct(
 			@Valid @RequestBody Optional<ProductBean> beanOptional,
 			Errors errors){
@@ -143,6 +145,7 @@ public class ProductController {
 	}
 	
 	@PatchMapping("/admin/products/{id}")
+	@PreAuthorize("hasAuthority('PRODUCT_UPDATE')")
 	public ResponseEntity<DataResponse<String>> updateStatus(
 			@PathVariable(name = "id") String idString,
 			@RequestParam(name = "status") String statusString){
@@ -191,6 +194,7 @@ public class ProductController {
 	}
 	
 	@PutMapping("/admin/products/{id}")
+	@PreAuthorize("hasAuthority('PRODUCT_UPDATE')")
 	public ResponseEntity<DataResponse<String>> updateProduct(
 			@PathVariable(name = "id") String idString,
 			@Valid @RequestBody Optional<ProductBean> beanOptional,
